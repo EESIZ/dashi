@@ -6,6 +6,8 @@
 
 로컬 MCP `compose`에는 `request`, `source`, `selection`만 전달한다. `selection`은 `opinion`, `essay`, `admin_rules`이며 사용자의 명시된 장르를 따른다. 장르가 불명확하면 `null`로 두고 필요한 확인을 받는다. 입력에서 모델·도구·실행 파일·정책·파일 경로를 고를 수 없다.
 
+게임·웹·앱 화면 문구는 `selection`을 `ui`로 하고 `source`에 [제출 명세](ui-submission.md) JSON을, 사용자 확인 기록이 있으면 `settings`에 넣는다. 항목마다 분류하고, 화면 문구로 확정된 항목만 아래 절차(사실 추출·작성·실제 검사·독립 검토)를 거친다. 확인이 필요한 항목은 쓰지 않고 질문과 함께 돌려준다.
+
 CLI는 스킬 디렉터리에서 다음과 같이 실행한다.
 
 ```bash

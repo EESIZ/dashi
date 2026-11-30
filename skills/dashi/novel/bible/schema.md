@@ -35,4 +35,9 @@ now.json: {ep, story_time, place, situation, characters: {id: state}, constants:
 
 plot.json: {status: review|approved, beats: [{id, what, state: next|done|later, ep}]}
 
+account.json (handmade): {status: review|approved, beats: [plot beat ids], lines: [{id, text, ok, notes: [{kind: 설정|추정|확정, text}]}]}
+
+bible.json mode: readymade | handmade
+bible.json kind: early_modern | modern | genre
+
 style.json rules: [{id, rule, source, since_ep, active}]

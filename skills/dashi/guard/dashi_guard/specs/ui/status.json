@@ -1,0 +1,30 @@
+{
+ "id": "ui.status",
+ "rank": 2,
+ "forms": [
+  "상태·결과"
+ ],
+ "role": "status",
+ "cell": "2.5",
+ "style": "개조식",
+ "common": false,
+ "keep_passing": true,
+ "steps": [
+  {
+   "text": "상태·결과는 지금 상태를 가리키는 짧은 구로 쓴다(예: '저장 중', '저장 완료', '검색 결과 없음'). 진행 중, 완료, 실패, 결과 없음은 서로 다른 말로 쓴다."
+  }
+ ],
+ "checks": [
+  {
+   "fn": "ui_endings",
+   "banned": "@endings",
+   "keep_banned": "@plain_endings"
+  }
+ ],
+ "review": {
+  "module": "nonliterary",
+  "notes": [
+   "상태·결과 문구는 진행 중·완료·실패·결과 없음의 구분이 source와 같은지 본다."
+  ]
+ }
+}

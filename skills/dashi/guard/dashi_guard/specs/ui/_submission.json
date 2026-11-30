@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "environment": [
+  "game",
+  "web",
+  "app",
+  "other"
+ ],
+ "task": [
+  "write",
+  "improve"
+ ],
+ "document": {
+  "required": [
+   "schema_version",
+   "environment",
+   "task",
+   "items"
+  ],
+  "optional": []
+ },
+ "item": {
+  "required": [
+   "id",
+   "text",
+   "function"
+  ],
+  "optional": [
+   "group",
+   "role_hint",
+   "context",
+   "constraints",
+   "source_ref",
+   "unknown"
+  ]
+ },
+ "constraints": [
+  "preserve",
+  "tone",
+  "max_length"
+ ],
+ "unknown": [
+  "function",
+  "context",
+  "constraints"
+ ],
+ "limits": {
+  "items": 250,
+  "id": 200,
+  "text": 4000,
+  "function": 2000,
+  "group": 200,
+  "role_hint": 100,
+  "source_ref": 500,
+  "context": 4000,
+  "preserve": 20,
+  "preserve_item": 500,
+  "tone": 200,
+  "max_length": 4000,
+  "reply": 2000,
+  "confirmations": 250,
+  "errors": 50
+ },
+ "confirmations": {
+  "required": [
+   "tokens",
+   "choice",
+   "reply"
+  ],
+  "choice": [
+   "category",
+   "role"
+  ]
+ }
+}

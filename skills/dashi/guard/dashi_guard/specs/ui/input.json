@@ -1,0 +1,31 @@
+{
+ "id": "ui.input",
+ "rank": 2,
+ "forms": [
+  "입력 안내"
+ ],
+ "role": "input",
+ "cell": "2.5",
+ "style": "개조식",
+ "common": false,
+ "keep_passing": true,
+ "steps": [
+  {
+   "text": "입력 예시·도움말은 무엇을 어떤 형식으로 넣는지를 쓴다(예: '이메일 주소', '영문·숫자 8자 이상')."
+  }
+ ],
+ "checks": [
+  {
+   "fn": "ui_endings",
+   "banned": "@endings",
+   "keep_banned": "@plain_endings",
+   "unless_tone": true
+  }
+ ],
+ "review": {
+  "module": "nonliterary",
+  "notes": [
+   "입력 안내 문구는 넣을 내용과 형식 조건이 source와 같은지 본다."
+  ]
+ }
+}

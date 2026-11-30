@@ -1,0 +1,31 @@
+{
+ "id": "ui.description",
+ "rank": 2,
+ "forms": [
+  "기능·조건 설명"
+ ],
+ "role": "description",
+ "cell": "2.5",
+ "style": "개조식",
+ "common": false,
+ "keep_passing": true,
+ "steps": [
+  {
+   "text": "효과·제약·사용 조건은 대상, 효과, 수치, 조건을 모두 남기고 군말만 줄인다(예: '체력 100 회복', '전투 중 사용 불가')."
+  }
+ ],
+ "checks": [
+  {
+   "fn": "ui_endings",
+   "banned": "@endings",
+   "keep_banned": "@plain_endings",
+   "unless_tone": true
+  }
+ ],
+ "review": {
+  "module": "nonliterary",
+  "notes": [
+   "기능·조건 설명은 대상·효과·수치·조건이 하나도 빠지지 않았는지 본다. 짧게 줄였다는 것만으로는 실패가 아니다."
+  ]
+ }
+}

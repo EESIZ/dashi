@@ -1,0 +1,31 @@
+{
+ "id": "ui.action",
+ "rank": 2,
+ "forms": [
+  "조작"
+ ],
+ "role": "action",
+ "cell": "2.5",
+ "style": "개조식",
+ "common": false,
+ "keep_passing": true,
+ "steps": [
+  {
+   "text": "버튼·명령은 누르면 일어나는 동작의 이름으로 쓴다(예: '저장', '로그인', '파일 선택', '다시 시도')."
+  }
+ ],
+ "checks": [
+  {
+   "fn": "ui_endings",
+   "banned": "@endings",
+   "keep_banned": "@action_keep_endings"
+  }
+ ],
+ "review": {
+  "module": "nonliterary",
+  "notes": [
+   "조작 문구는 누르면 일어나는 동작이 source의 function과 같은지 본다. 삭제를 '정리'로, 제출을 '저장'으로 바꾼 줄은 facts_preserved 실패다.",
+   "동작 이름에 '~하기'를 덧붙인 줄('로그인하기', '장착하기')은 basis_appropriate 실패다."
+  ]
+ }
+}

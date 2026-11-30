@@ -1,0 +1,30 @@
+{
+ "id": "ui.navigation",
+ "rank": 2,
+ "forms": [
+  "탐색·식별"
+ ],
+ "role": "navigation",
+ "cell": "2.5",
+ "style": "개조식",
+ "common": false,
+ "keep_passing": true,
+ "steps": [
+  {
+   "text": "메뉴·탭·제목·라벨은 가리키는 곳이나 대상의 이름을 짧은 명사구로 쓴다(예: '설정', '내 문서', '알림 설정')."
+  }
+ ],
+ "checks": [
+  {
+   "fn": "ui_endings",
+   "banned": "@endings",
+   "keep_banned": "@plain_endings"
+  }
+ ],
+ "review": {
+  "module": "nonliterary",
+  "notes": [
+   "탐색·식별 문구는 가리키는 곳·대상이 source와 같은지 본다."
+  ]
+ }
+}

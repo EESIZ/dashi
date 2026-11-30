@@ -18,6 +18,18 @@ THREAD_STATUS = {"open", "closed", "dropped"}
 NOW_KEYS = ("ep", "story_time", "place", "situation", "characters", "constants", "prev_ending")
 PLOT_STATUS = {"review", "approved"}
 BEAT_STATE = {"next", "done", "later"}
+# 2026-11-19 user decision: a novel is made one of two ways, chosen when the work starts.
+# handmade keeps an account (경위서) of the next episode: dry lines of fact, each with notes on
+# the inner reason of an action or the cause of an event. A note is 설정 (in the bible),
+# 추정 (inferred) or 확정 (decided by the user).
+MODES = {"readymade", "handmade"}
+NOVEL_KINDS = {"early_modern", "modern", "genre"}
+ACCOUNT_STATUS = {"review", "approved"}
+NOTE_DRAFT = {"설정", "추정"}
+# 2026-11-19 user decision: nothing judges a line for the user. Every line is shown with the same
+# three choices, and the account is approved only when every line has been decided.
+ASK = [{"label": "승인", "op": "account_ok"}, {"label": "수정(사용자 입력 필요)", "op": "account_line / account_note"},
+       {"label": "삭제", "op": "account_drop"}]
 
 
 SNAPSHOTS = ".snapshots"
@@ -101,6 +113,8 @@ class Bible:
         self.now = read_json(np_) if np_.is_file() else {}
         pp = self.root / "plot.json"
         self.plot = read_json(pp) if pp.is_file() else {"status": "review", "beats": []}
+        ap = self.root / "account.json"
+        self.account = read_json(ap) if ap.is_file() else None
         self.changes = []
         self.retired = set()
         log = self.root / "changes.jsonl"
@@ -349,7 +363,11 @@ class Bible:
             else:
                 raise Fail("unknown_id", self.suggest(op["id"]), id=op["id"])
         elif kind == "meta":
-            for k in ("now_ep", "now_t", "title", "time_unit"):
+            if "mode" in op and op["mode"] not in MODES:
+                raise Fail("bad_mode", "mode is readymade or handmade")
+            if "kind" in op and op["kind"] not in NOVEL_KINDS:
+                raise Fail("bad_kind", "kind is early_modern, modern or genre")
+            for k in ("now_ep", "now_t", "title", "time_unit", "mode", "kind"):
                 if k in op:
                     self.meta[k] = op[k]
         elif kind == "now":
@@ -386,6 +404,77 @@ class Bible:
             if op["status"] not in PLOT_STATUS:
                 raise Fail("bad_plot_status", "status is review or approved")
             self.plot["status"] = op["status"]
+        elif kind == "account_put":
+            self._need(op, "account")
+            a = op["account"]
+            lines = a.get("lines") if isinstance(a, dict) else None
+            if not isinstance(lines, list) or not 1 <= len(lines) <= 200:
+                raise Fail("bad_account", "account needs lines (1-200)")
+            made = []
+            for i, ln in enumerate(lines, 1):
+                notes = ln.get("notes") if isinstance(ln, dict) else None
+                if (not isinstance(ln.get("text") if isinstance(ln, dict) else None, str) or not ln["text"].strip()
+                        or not isinstance(notes, list) or not notes
+                        or any(not isinstance(n, dict) or n.get("kind") not in NOTE_DRAFT
+                               or not isinstance(n.get("text"), str) or not n["text"].strip() for n in notes)):
+                    raise Fail("bad_account_line", "a line needs text and notes [{kind: 설정|추정, text}]", line=i)
+                made.append({"id": "a%02d" % i, "text": ln["text"].strip(), "ok": False,
+                             "notes": [{"kind": n["kind"], "text": n["text"].strip()} for n in notes]})
+            beats = a.get("beats", [])
+            if not isinstance(beats, list) or any(not isinstance(b, str) for b in beats):
+                raise Fail("bad_account", "beats is a list of plot beat ids")
+            self.account = {"status": "review", "beats": beats, "lines": made}
+        elif kind in ("account_ok", "account_note", "account_line", "account_drop", "account_status"):
+            if not isinstance(self.account, dict):
+                raise Fail("no_account", "there is no account to change")
+            if kind == "account_status":
+                self._need(op, "status")
+                if op["status"] not in ACCOUNT_STATUS:
+                    raise Fail("bad_account_status", "status is review or approved")
+                left = [ln["id"] for ln in self.account["lines"] if ln.get("ok") is not True]
+                if op["status"] == "approved" and left:
+                    raise Fail("lines_undecided", "the user approves, edits or deletes every line first", lines=left)
+                self.account["status"] = op["status"]
+            else:
+                self._need(op, "id")
+                ln = next((x for x in self.account["lines"] if x["id"] == op["id"]), None)
+                if ln is None:
+                    raise Fail("unknown_id", "no such account line", id=op["id"])
+                if kind == "account_drop":
+                    if len(self.account["lines"]) == 1:
+                        raise Fail("bad_account", "an account keeps at least one line", id=op["id"])
+                    self.account["lines"].remove(ln)
+                elif kind == "account_ok":
+                    pass
+                elif kind == "account_line":
+                    self._need(op, "text")
+                    if not isinstance(op["text"], str) or not op["text"].strip():
+                        raise Fail("bad_account_line", "text is one dry line of fact")
+                    ln["text"] = op["text"].strip()
+                else:
+                    n = op.get("n")
+                    if n is not None and (type(n) is not int or not 1 <= n <= len(ln["notes"])):
+                        raise Fail("bad_note", "n is the note's number in the line, from 1", id=op["id"])
+                    if op.get("drop") is True:
+                        if n is None or len(ln["notes"]) == 1:
+                            raise Fail("bad_note", "drop needs n, and a line keeps at least one note", id=op["id"])
+                        del ln["notes"][n - 1]
+                    else:
+                        self._need(op, "text")
+                        if not isinstance(op["text"], str) or not op["text"].strip():
+                            raise Fail("bad_note", "text is the reason or cause the user gave")
+                        note = {"kind": "확정", "text": op["text"].strip()}
+                        if n is None:
+                            ln["notes"].append(note)
+                        else:
+                            ln["notes"][n - 1] = note
+                if kind != "account_drop":
+                    # Approved as it is, or edited with the user's input: the line is decided.
+                    ln["ok"] = True
+                    for note in ln["notes"]:
+                        if note["kind"] == "추정":
+                            note["kind"] = "확정"
+                self.account["status"] = "review"
         elif kind == "style_rule_add":
             self._need(op, "rule")
             style = self.prose.setdefault("style", {})
@@ -428,6 +517,8 @@ class Bible:
         write_json(self.root / "threads.json", self.threads)
         write_json(self.root / "now.json", self.now)
         write_json(self.root / "plot.json", self.plot)
+        if self.account is not None:
+            write_json(self.root / "account.json", self.account)
         if self.changes:
             with (self.root / "changes.jsonl").open("a", encoding="utf-8") as log:
                 for row in self.changes:
@@ -439,7 +530,7 @@ def cmd(argv):
     if not argv or argv[0] in ("-h", "--help", "help"):
         return {"ok": True, "commands": ["init DIR --title T [--time-unit U]", "index DIR", "at DIR T [--ids a,b] [--events N]",
                                          "get DIR ID", "find DIR TEXT", "apply DIR OPS.json [--dry-run]", "check DIR",
-                                         "pack DIR [--out FILE]",
+                                         "pack DIR [--out FILE]", "account DIR",
                                          "manual [topic]"], "start": "bible.py manual"}
     name, args = argv[0], argv[1:]
 
@@ -565,12 +656,20 @@ def cmd(argv):
         target = opt("--out", None)
         packed = {"format": "dashi-story-bible", "meta": b.meta, "prose": b.prose, "entities": b.entities,
                   "events": b.events, "episodes": {str(k): v for k, v in b.episodes.items()}, "threads": b.threads,
-                  "now": b.now, "plot": b.plot}
+                  "now": b.now, "plot": b.plot, "account": b.account}
         text = json.dumps(packed, ensure_ascii=False)
         if target:
             Path(target).write_text(text, encoding="utf-8")
             return {"ok": True, "out": target, "bytes": len(text.encode("utf-8"))}
         return {"ok": True, "pack": packed}
+    if name == "account":
+        if not isinstance(b.account, dict):
+            return {"ok": True, "account": None, "mode": b.meta.get("mode")}
+        text = "\n".join(ln["text"] + "".join("(%s: %s)" % (n["kind"], n["text"]) for n in ln["notes"])
+                         for ln in b.account["lines"])
+        ask = [{"id": ln["id"], "line": ln["text"], "notes": ln["notes"], "choices": ASK}
+               for ln in b.account["lines"] if ln.get("ok") is not True]
+        return {"ok": True, "mode": b.meta.get("mode"), "status": b.account["status"], "text": text, "ask": ask}
     if name == "check":
         problems = b.validate()
         findings = b.check()
