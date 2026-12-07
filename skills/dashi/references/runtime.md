@@ -28,7 +28,7 @@ MCP의 `compose`는 작성 모델을 부르지 않는다. 순서·검사·재작
 - `status` `WORK`: `ticket`과 `work{n, purpose, role, system, prompt}`가 온다. `system`과 `prompt`에 따라 직접 쓰고 답을 `compose_next`에 넣는다.
 - `status` `REVIEW`: `ticket`과 `review{n, purpose}`만 온다. 검증할 내용은 쓰는 쪽에 주지 않는다. 대화·파일·계획·작성 과정을 모르는 새 작업자를 띄워 `ticket`만 주고 "dashi의 review_take로 일을 받아 그 지시대로 판정해 review_give에 넣으라"고만 시킨다. 작업자가 끝내면 `work` 없이 `compose_next`를 불러 이어 간다.
 
-검증 작업자는 일감만 받는 빈 상태여야 한다. 도구는 `review_take`·`review_give` 둘뿐이고 다른 지침·대화·도구 목록을 싣지 않는다(온갖 도구를 실은 범용 작업자는 일감보다 수십 배 큰 기본 비용을 쓴다). Claude Code에서는 `agents/dashi-reviewer.md`가 그 정의다.
+검증 작업자는 일감만 받는 빈 상태여야 한다. 도구는 `review_take`·`review_give` 둘뿐이고 다른 지침·대화·도구 목록을 싣지 않는다(온갖 도구를 실은 범용 작업자는 일감보다 수십 배 큰 기본 비용을 쓴다). Claude Code에서는 `agents/dashi-reviewer.md`가 그 정의다. Antigravity(`agy`) 등 동적 하위 에이전트를 지원하는 호스트에서도 MCP 도구만 허용하고 쓰기·셸 도구를 뺀 별도 검증 작업자(`define_subagent` 등)로 분리해 실행한다.
 
 검증 일을 직접 받아 가거나(`review_take`는 한 번만 받을 수 있다) 판정을 대신 넣거나 작업자에게 원하는 판정을 알려 주지 않는다.
 
